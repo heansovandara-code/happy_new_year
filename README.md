@@ -14,6 +14,17 @@ A cinematic, full-screen New Year surprise for Leader John. Built with React 19,
 
 After **ENTER THE EXPERIENCE**, the film continues automatically and slowly. Visitors do not need to tap through the remaining scenes.
 
+## Personal leader links
+
+Send each leader their own link. The name after `?to=` appears in the reveal, the letter, and the browser tab.
+
+```text
+https://your-app.onrender.com/?to=Pu%20John
+https://your-app.onrender.com/?to=Bong%20Bima
+```
+
+If the link has no name, the site keeps **Leader John**.
+
 ## Project structure
 
 ```text

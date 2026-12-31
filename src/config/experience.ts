@@ -1,7 +1,5 @@
 import type { SceneId } from '../types/experience'
 
-export const LEADER_NAME = 'JOHN'
-
 export const SCENE_ORDER: SceneId[] = [
   'opening',
   'countdown',
@@ -25,13 +23,6 @@ export const COPY = {
   revealLineTwo: 'FOR OUR LEADER',
   revealPreface: 'Behind every great team, there is a great leader.',
   messageEyebrow: 'WITH GRATITUDE AND APPRECIATION',
-  messageTitle: 'Happy New Year, Leader John! ✨🎊',
-  messageParagraphs: [
-    'We, your team, are truly grateful to have you as our leader. Thank you for your kindness, guidance, patience, and for always taking the time to teach us.',
-    'We wish you a wonderful life filled with happiness, great health, success, and lots of money! 💰🍀',
-    'We also sincerely apologize for the times we may have done something that made you unhappy or disappointed you. We will continue learning, improving, and doing our best as a team.',
-    'Wishing you an amazing year ahead, Leader John! ❤️🙏✨',
-  ],
   finaleTitle: 'HAPPY NEW YEAR',
   finaleYear: '2027',
   finaleTagline: 'NEW YEAR. NEW DREAMS. ONE TEAM.',

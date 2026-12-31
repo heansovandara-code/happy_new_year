@@ -8,6 +8,7 @@ import { SceneProgress } from './components/SceneProgress'
 import { SparkleField } from './components/SparkleField'
 import { StarfieldBackground } from './components/StarfieldBackground'
 import { ExperienceAudioProvider } from './context/ExperienceAudioContext'
+import { LeaderProvider } from './context/LeaderContext'
 import { PlaybackProvider } from './context/PlaybackContext'
 import { preloadTeamPhotos } from './config/photos'
 import { useExperienceAudio } from './hooks/useExperienceAudio'
@@ -95,7 +96,9 @@ export default function App() {
   return (
     <ExperienceAudioProvider>
       <PlaybackProvider>
-        <Experience />
+        <LeaderProvider>
+          <Experience />
+        </LeaderProvider>
       </PlaybackProvider>
     </ExperienceAudioProvider>
   )

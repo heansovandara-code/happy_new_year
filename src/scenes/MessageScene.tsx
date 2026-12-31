@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { useCallback, useState } from 'react'
 import { COPY, TIMING } from '../config/experience'
 import { useAutoAdvance } from '../hooks/useAutoAdvance'
+import { useLeader } from '../hooks/useLeader'
 import { usePausableTimeout } from '../hooks/usePausableTimeout'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
@@ -11,6 +12,7 @@ type MessageSceneProps = {
 
 export function MessageScene({ onComplete }: MessageSceneProps) {
   const reducedMotion = usePrefersReducedMotion()
+  const { messageTitle, messageParagraphs } = useLeader()
   const [visibleParagraphs, setVisibleParagraphs] = useState(reducedMotion ? 4 : 0)
   const [showTitle, setShowTitle] = useState(reducedMotion)
   const [showSignature, setShowSignature] = useState(reducedMotion)
@@ -23,18 +25,18 @@ export function MessageScene({ onComplete }: MessageSceneProps) {
 
   usePausableTimeout(!reducedMotion && !showTitle, 250, revealTitle)
   usePausableTimeout(
-    !reducedMotion && showTitle && visibleParagraphs < COPY.messageParagraphs.length,
+    !reducedMotion && showTitle && visibleParagraphs < messageParagraphs.length,
     visibleParagraphs === 0 ? 650 : TIMING.paragraphStaggerMs,
     revealNextParagraph,
     visibleParagraphs,
   )
   usePausableTimeout(
-    !reducedMotion && visibleParagraphs >= COPY.messageParagraphs.length && !showSignature,
+    !reducedMotion && visibleParagraphs >= messageParagraphs.length && !showSignature,
     700,
     revealSignature,
   )
 
-  const ready = showSignature && visibleParagraphs >= COPY.messageParagraphs.length
+  const ready = showSignature && visibleParagraphs >= messageParagraphs.length
 
   useAutoAdvance(ready, reducedMotion ? 7000 : TIMING.messageHoldMs, onComplete)
 
@@ -64,7 +66,7 @@ export function MessageScene({ onComplete }: MessageSceneProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
             >
-              {COPY.messageTitle}
+              {messageTitle}
             </motion.h2>
           </>
         ) : (
@@ -72,7 +74,7 @@ export function MessageScene({ onComplete }: MessageSceneProps) {
         )}
 
         <div className="mt-5 space-y-3.5 text-[0.95rem] leading-7 text-white/90 sm:mt-6 sm:space-y-4 sm:text-lg sm:leading-8">
-          {COPY.messageParagraphs.map((paragraph, index) =>
+          {messageParagraphs.map((paragraph, index) =>
             index < visibleParagraphs ? (
               <motion.p
                 key={paragraph}

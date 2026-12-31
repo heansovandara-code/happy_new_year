@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion'
 import { useCallback, useState } from 'react'
 import { LightRays } from '../components/LightRays'
-import { COPY, LEADER_NAME, TIMING } from '../config/experience'
+import { COPY, TIMING } from '../config/experience'
 import { useAutoAdvance } from '../hooks/useAutoAdvance'
 import { useExperienceAudio } from '../hooks/useExperienceAudio'
+import { useLeader } from '../hooks/useLeader'
 import { usePausableTimeout } from '../hooks/usePausableTimeout'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
@@ -13,10 +14,12 @@ type LeaderRevealSceneProps = {
 
 export function LeaderRevealScene({ onComplete }: LeaderRevealSceneProps) {
   const audio = useExperienceAudio()
+  const { revealName } = useLeader()
   const reducedMotion = usePrefersReducedMotion()
   const [step, setStep] = useState(0)
-  const letters = LEADER_NAME.split('')
+  const letters = revealName.split('')
   const pause = reducedMotion ? 700 : TIMING.revealPauseMs
+  const compactName = letters.length > 6
 
   const goStep1 = useCallback(() => setStep(1), [])
   const goStep2 = useCallback(() => setStep(2), [])
@@ -95,16 +98,22 @@ export function LeaderRevealScene({ onComplete }: LeaderRevealSceneProps) {
               animate={{ opacity: 1, scaleX: 1 }}
               transition={{ duration: 0.8 }}
             />
-            <h2 className="font-serif text-[clamp(3.2rem,16vw,8rem)] leading-none silver-glow">
+            <h2
+              className={`flex max-w-[min(100%,22rem)] flex-wrap justify-center font-serif leading-none silver-glow sm:max-w-3xl ${
+                compactName
+                  ? 'text-[clamp(2.15rem,10.5vw,5.4rem)]'
+                  : 'text-[clamp(3.2rem,16vw,8rem)]'
+              }`}
+            >
               {letters.map((letter, index) => (
                 <motion.span
                   key={`${letter}-${index}`}
                   className="silver-shimmer inline-block"
                   initial={{ opacity: 0, y: 28 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.12 + index * 0.14, duration: 0.7 }}
+                  transition={{ delay: 0.12 + index * (compactName ? 0.08 : 0.14), duration: 0.7 }}
                 >
-                  {letter}
+                  {letter === ' ' ? '\u00A0' : letter}
                 </motion.span>
               ))}
             </h2>
