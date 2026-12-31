@@ -19,10 +19,14 @@ async function fileExists(path: string): Promise<boolean> {
 
 export class AudioEngine {
   private music: HTMLAudioElement | null = null
+  private preloadAudio: HTMLAudioElement | null = null
   private sfx: Partial<Record<SfxName, HTMLAudioElement>> = {}
   private context: AudioContext | null = null
   private master: GainNode | null = null
   private musicGain: GainNode | null = null
+  private musicSource: MediaElementAudioSourceNode | null = null
+  private analyser: AnalyserNode | null = null
+  private energyData: Uint8Array<ArrayBuffer> | null = null
   private padNodes: OscillatorNode[] = []
   private usingFallbackMusic = false
   private started = false
@@ -30,6 +34,7 @@ export class AudioEngine {
   private volume: number = AUDIO_DEFAULTS.musicVolume
   private fadeFrame = 0
   private resetTimer = 0
+  private lastEnergy = 0.32
 
   get isStarted() {
     return this.started
@@ -41,6 +46,13 @@ export class AudioEngine {
 
   get currentVolume() {
     return this.volume
+  }
+
+  preload() {
+    if (this.preloadAudio) return
+    this.preloadAudio = new Audio(AUDIO_PATHS.background)
+    this.preloadAudio.preload = 'auto'
+    this.preloadAudio.load()
   }
 
   async start() {
@@ -56,10 +68,14 @@ export class AudioEngine {
 
     const hasMusicFile = await fileExists(AUDIO_PATHS.background)
     if (hasMusicFile) {
-      this.music = new Audio(AUDIO_PATHS.background)
-      this.music.loop = true
-      this.music.preload = 'auto'
+      if (!this.music) {
+        this.music = this.preloadAudio ?? new Audio(AUDIO_PATHS.background)
+        this.music.loop = true
+        this.music.preload = 'auto'
+      }
+      this.preloadAudio = this.music
       this.music.volume = 0
+      this.connectMusicGraph()
       await this.music.play().catch(() => {
         this.startFallbackMusic()
       })
@@ -76,9 +92,30 @@ export class AudioEngine {
     if (this.context?.state === 'suspended') {
       await this.context.resume()
     }
-    if (this.music && this.music.paused) {
+    if (this.music && this.music.paused && this.started) {
       await this.music.play().catch(() => undefined)
     }
+  }
+
+  pause() {
+    this.music?.pause()
+    void this.context?.suspend()
+  }
+
+  getEnergy() {
+    if (this.analyser && this.energyData) {
+      this.analyser.getByteFrequencyData(this.energyData)
+      let sum = 0
+      const bins = Math.min(28, this.energyData.length)
+      for (let i = 1; i < bins; i += 1) sum += this.energyData[i]
+      this.lastEnergy = sum / ((bins - 1) * 255)
+      return this.lastEnergy
+    }
+    if (this.usingFallbackMusic) {
+      this.lastEnergy = 0.34 + 0.18 * (0.5 + 0.5 * Math.sin(performance.now() / 260))
+      return this.lastEnergy
+    }
+    return this.lastEnergy
   }
 
   setMuted(muted: boolean) {
@@ -122,11 +159,39 @@ export class AudioEngine {
     }, AUDIO_DEFAULTS.fadeOutMs)
   }
 
+  private connectMusicGraph() {
+    this.ensureContext()
+    if (!this.music || !this.context || !this.master || this.musicSource) return
+    try {
+      this.musicSource = this.context.createMediaElementSource(this.music)
+      this.analyser = this.context.createAnalyser()
+      this.analyser.fftSize = 256
+      this.analyser.smoothingTimeConstant = 0.72
+      this.energyData = new Uint8Array(this.analyser.frequencyBinCount)
+      this.musicSource.connect(this.analyser)
+      this.analyser.connect(this.master)
+    } catch {
+      if (this.musicSource && this.master) {
+        try {
+          this.musicSource.connect(this.master)
+        } catch {
+          // default element output remains if the graph was never attached
+        }
+      }
+      this.analyser = null
+      this.energyData = null
+    }
+  }
+
   destroy() {
     cancelAnimationFrame(this.fadeFrame)
     window.clearTimeout(this.resetTimer)
     this.music?.pause()
     this.music = null
+    this.preloadAudio = null
+    this.musicSource = null
+    this.analyser = null
+    this.energyData = null
     this.stopFallbackMusic()
     void this.context?.close()
     this.context = null

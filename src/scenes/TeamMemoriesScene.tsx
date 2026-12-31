@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Camera } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { COPY, TIMING } from '../config/experience'
 import { getTeamPhotos } from '../config/photos'
 import { useAutoAdvance } from '../hooks/useAutoAdvance'
+import { usePausableTimeout } from '../hooks/usePausableTimeout'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
 type TeamMemoriesSceneProps = {
@@ -14,40 +15,40 @@ export function TeamMemoriesScene({ onComplete }: TeamMemoriesSceneProps) {
   const photos = useMemo(() => getTeamPhotos(), [])
   const reducedMotion = usePrefersReducedMotion()
   const [index, setIndex] = useState(0)
+  const [loadedId, setLoadedId] = useState<string | null>(null)
   const photo = photos[index]
   const usingPlaceholders = photos.every((item) => item.src === null)
   const isLast = index >= photos.length - 1
   const interval = reducedMotion ? 3000 : TIMING.photoIntervalMs
+  const photoReady = !photo.src || loadedId === photo.id
 
-  useEffect(() => {
-    if (isLast) return
-    const timer = window.setTimeout(() => {
-      setIndex((value) => Math.min(value + 1, photos.length - 1))
-    }, interval)
-    return () => window.clearTimeout(timer)
-  }, [index, interval, isLast, photos.length])
+  const goNextPhoto = useCallback(() => {
+    setIndex((value) => Math.min(value + 1, photos.length - 1))
+  }, [photos.length])
 
-  useAutoAdvance(isLast, interval, onComplete)
+  usePausableTimeout(!isLast && photoReady, interval, goNextPhoto, index)
+  useAutoAdvance(isLast && photoReady, interval, onComplete, index)
 
   return (
-    <div className="scene-chrome relative flex h-full flex-col items-center justify-center overflow-y-auto px-5 max-[520px]:justify-start">
+    <div className="scene-chrome relative flex h-full flex-col overflow-y-auto px-4 sm:px-5">
+      <div className="memories-layout my-auto flex w-full flex-col items-center">
       <motion.div
-        className="mb-3 max-w-2xl text-center sm:mb-6"
+        className="memories-copy mb-3 w-full max-w-2xl text-center sm:mb-4"
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
       >
-        <div className="ornament-line mx-auto mb-4" />
-        <h2 className="silver-shimmer font-display text-[clamp(1.15rem,4.8vw,3.2rem)] tracking-[0.1em] silver-glow">
+        <div className="ornament-line mx-auto mb-3 sm:mb-4" />
+        <h2 className="silver-shimmer font-display text-[clamp(1.05rem,4.6vw,3.2rem)] tracking-[0.08em] silver-glow sm:tracking-[0.1em]">
           {COPY.memoriesHeading}
         </h2>
-        <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-silver sm:mt-3 sm:text-base">
+        <p className="mx-auto mt-2 max-w-xl text-[0.78rem] leading-relaxed text-silver sm:mt-3 sm:text-base">
           {COPY.memoriesSubtitle}
         </p>
       </motion.div>
 
-      <div className="relative mx-auto w-full max-w-sm sm:max-w-md">
-        <div className="photo-frame aspect-[3/4] max-h-[62dvh] w-full">
+      <div className="memories-photo relative mx-auto w-full max-w-[min(100%,22rem)] sm:max-w-md">
+        <div className="photo-frame gallery-frame mx-auto aspect-[3/4] w-full">
           <AnimatePresence>
             <motion.div
               key={photo.id}
@@ -59,20 +60,24 @@ export function TeamMemoriesScene({ onComplete }: TeamMemoriesSceneProps) {
             >
               {photo.src ? (
                 <>
+                  {!photoReady ? <div className="photo-shimmer absolute inset-0 z-[2]" /> : null}
                   <img
                     src={photo.src}
                     alt=""
                     aria-hidden="true"
                     className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl"
+                    onLoad={() => setLoadedId(photo.id)}
                   />
                   <motion.img
                     src={photo.src}
                     alt={photo.alt}
-                    loading={index === 0 ? 'eager' : 'lazy'}
+                    loading="eager"
                     className="relative z-[1] h-full w-full object-contain"
                     initial={{ scale: 1.01 }}
                     animate={{ scale: reducedMotion ? 1 : 1.06 }}
                     transition={{ duration: TIMING.photoIntervalMs / 1000, ease: 'linear' }}
+                    onLoad={() => setLoadedId(photo.id)}
+                    onError={() => setLoadedId(photo.id)}
                   />
                 </>
               ) : (
@@ -100,7 +105,7 @@ export function TeamMemoriesScene({ onComplete }: TeamMemoriesSceneProps) {
 
         <motion.p
           key={`${photo.id}-caption`}
-          className="mt-4 text-center text-sm tracking-wide text-silver-light/90"
+          className="mt-3 px-2 text-center text-sm tracking-wide text-silver-light/90 sm:mt-4"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
         >
@@ -113,7 +118,7 @@ export function TeamMemoriesScene({ onComplete }: TeamMemoriesSceneProps) {
         ) : null}
       </div>
 
-      <div className="mt-5 flex items-center justify-center gap-2" aria-hidden="true">
+      <div className="mt-4 flex items-center justify-center gap-2 sm:mt-5" aria-hidden="true">
         {photos.map((item, photoIndex) => (
           <span
             key={item.id}
@@ -122,6 +127,7 @@ export function TeamMemoriesScene({ onComplete }: TeamMemoriesSceneProps) {
             }`}
           />
         ))}
+      </div>
       </div>
     </div>
   )

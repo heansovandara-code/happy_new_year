@@ -18,12 +18,25 @@ export function ExperienceAudioProvider({ children }: { children: ReactNode }) {
   const [volume, setVolumeState] = useState(engine.currentVolume)
 
   useEffect(() => {
+    engine.preload()
     return () => engine.destroy()
   }, [engine])
 
   const start = useCallback(async () => {
     await engine.start()
     setStarted(true)
+  }, [engine])
+
+  const preload = useCallback(() => {
+    engine.preload()
+  }, [engine])
+
+  const pause = useCallback(() => {
+    engine.pause()
+  }, [engine])
+
+  const resume = useCallback(async () => {
+    await engine.resume()
   }, [engine])
 
   const toggleMute = useCallback(() => {
@@ -45,6 +58,7 @@ export function ExperienceAudioProvider({ children }: { children: ReactNode }) {
   const playFirework = useCallback(() => engine.playFirework(), [engine])
   const playChime = useCallback(() => engine.playChime(), [engine])
   const highlight = useCallback(() => engine.highlight(), [engine])
+  const getEnergy = useCallback(() => engine.getEnergy(), [engine])
   const reset = useCallback(() => {
     engine.reset()
     setStarted(false)
@@ -56,21 +70,29 @@ export function ExperienceAudioProvider({ children }: { children: ReactNode }) {
       muted,
       volume,
       start,
+      preload,
+      pause,
+      resume,
       toggleMute,
       setVolume,
       playCountdown,
       playFirework,
       playChime,
       highlight,
+      getEnergy,
       reset,
     }),
     [
+      getEnergy,
       highlight,
       muted,
+      pause,
       playChime,
       playCountdown,
       playFirework,
+      preload,
       reset,
+      resume,
       setVolume,
       start,
       started,

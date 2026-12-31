@@ -40,6 +40,8 @@ export const COPY = {
   closingBody:
     'May 2027 bring us more memories, growth, and success together.',
   closingSignoff: 'WITH LOVE, YOUR TEAM ❤️',
+  messageSignature: 'With love, your team ❤️',
+  watchAgain: 'WATCH AGAIN',
   continue: 'Continue',
   skip: 'Skip',
   replay: 'REPLAY EXPERIENCE',
@@ -57,6 +59,6 @@ export const TIMING = {
   revealPauseMs: 1500,
   revealHoldMs: 3200,
   paragraphStaggerMs: 1000,
-  messageHoldMs: 9000,
-  finaleHoldMs: 5000,
+  messageHoldMs: 14000,
+  finaleHoldMs: 5600,
 } as const

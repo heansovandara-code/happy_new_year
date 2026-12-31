@@ -9,7 +9,7 @@ export function SceneProgress({ index, total, visible = true }: SceneProgressPro
 
   return (
     <div
-      className="absolute bottom-[max(0.95rem,env(safe-area-inset-bottom))] right-3 z-30 flex items-center gap-1.5 sm:right-4"
+      className="scene-progress absolute bottom-[max(1.35rem,calc(env(safe-area-inset-bottom)+0.85rem))] right-[max(0.75rem,env(safe-area-inset-right))] z-30 flex items-center gap-1.5"
       aria-label={`Scene ${index + 1} of ${total}`}
     >
       {Array.from({ length: total }, (_, sceneIndex) => (

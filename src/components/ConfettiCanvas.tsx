@@ -1,5 +1,6 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useCanvasSurface } from '../hooks/useCanvasSurface'
+import { usePlayback } from '../hooks/usePlayback'
 
 type Piece = {
   x: number
@@ -36,6 +37,12 @@ function spawn(width: number, height: number, fromTop: boolean): Piece {
 export function ConfettiCanvas({ active = true }: { active?: boolean }) {
   const piecesRef = useRef<Piece[]>([])
   const sizeRef = useRef({ width: 0, height: 0 })
+  const { paused } = usePlayback()
+  const pausedRef = useRef(paused)
+
+  useEffect(() => {
+    pausedRef.current = paused
+  }, [paused])
 
   const canvasRef = useCanvasSurface(({ context, width, height }, delta) => {
     if (width !== sizeRef.current.width || height !== sizeRef.current.height) {
@@ -45,7 +52,7 @@ export function ConfettiCanvas({ active = true }: { active?: boolean }) {
     }
 
     context.clearRect(0, 0, width, height)
-    const dt = delta / 16.67
+    const dt = pausedRef.current ? 0 : delta / 16.67
 
     for (const piece of piecesRef.current) {
       piece.x += (piece.vx + Math.sin(piece.rot) * 0.4) * dt

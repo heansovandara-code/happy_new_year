@@ -5,12 +5,16 @@ export type ExperienceAudioValue = {
   muted: boolean
   volume: number
   start: () => Promise<void>
+  preload: () => void
+  pause: () => void
+  resume: () => Promise<void>
   toggleMute: () => void
   setVolume: (volume: number) => void
   playCountdown: () => void
   playFirework: () => void
   playChime: () => void
   highlight: () => void
+  getEnergy: () => number
   reset: () => void
 }
 

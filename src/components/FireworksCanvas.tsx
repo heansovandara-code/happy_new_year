@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useCanvasSurface } from '../hooks/useCanvasSurface'
 import { FireworksShow } from '../lib/fireworks'
 import { useExperienceAudio } from '../hooks/useExperienceAudio'
+import { usePlayback } from '../hooks/usePlayback'
 
 type FireworksCanvasProps = {
   active?: boolean
@@ -15,7 +16,14 @@ export function FireworksCanvas({
   const showRef = useRef<FireworksShow | null>(null)
   const primedRef = useRef(false)
   const audio = useExperienceAudio()
+  const { paused } = usePlayback()
+  const pausedRef = useRef(paused)
   const lastBurstSound = useRef(0)
+  const lastEnergyBurst = useRef(0)
+
+  useEffect(() => {
+    pausedRef.current = paused
+  }, [paused])
 
   useEffect(() => {
     showRef.current = new FireworksShow(intensity)
@@ -34,11 +42,20 @@ export function FireworksCanvas({
       primedRef.current = true
       show.burst(intensity > 1 ? 5 : 4)
     }
-    show.update(delta)
+
+    const energy = pausedRef.current ? 0 : audio.getEnergy()
+    if (!pausedRef.current) {
+      show.update(delta, energy)
+      if (energy > 0.38 && time - lastEnergyBurst.current > 720) {
+        lastEnergyBurst.current = time
+        show.burst(energy > 0.52 ? 2 : 1)
+      }
+    }
+
     context.clearRect(0, 0, width, height)
     show.draw(context)
 
-    if (time - lastBurstSound.current > 900) {
+    if (!pausedRef.current && time - lastBurstSound.current > 900) {
       lastBurstSound.current = time
       audio.playFirework()
     }

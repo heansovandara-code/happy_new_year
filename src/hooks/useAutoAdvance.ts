@@ -1,13 +1,10 @@
-import { useEffect } from 'react'
+import { usePausableTimeout } from './usePausableTimeout'
 
 export function useAutoAdvance(
   enabled: boolean,
   delayMs: number,
   onComplete: () => void,
+  resetKey: string | number = 0,
 ) {
-  useEffect(() => {
-    if (!enabled) return
-    const timer = window.setTimeout(onComplete, delayMs)
-    return () => window.clearTimeout(timer)
-  }, [delayMs, enabled, onComplete])
+  usePausableTimeout(enabled, delayMs, onComplete, resetKey)
 }

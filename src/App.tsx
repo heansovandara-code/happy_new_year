@@ -1,13 +1,17 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { BackgroundMusicController } from './components/BackgroundMusicController'
 import { CinematicOverlay } from './components/CinematicOverlay'
 import { ParticleBackground } from './components/ParticleBackground'
+import { PauseControl } from './components/PauseControl'
 import { SceneManager } from './components/SceneManager'
 import { SceneProgress } from './components/SceneProgress'
 import { SparkleField } from './components/SparkleField'
 import { StarfieldBackground } from './components/StarfieldBackground'
 import { ExperienceAudioProvider } from './context/ExperienceAudioContext'
+import { PlaybackProvider } from './context/PlaybackContext'
+import { preloadTeamPhotos } from './config/photos'
 import { useExperienceAudio } from './hooks/useExperienceAudio'
+import { usePlayback } from './hooks/usePlayback'
 import { useSceneManager } from './hooks/useSceneManager'
 import { ClosingScene } from './scenes/ClosingScene'
 import { CountdownScene } from './scenes/CountdownScene'
@@ -19,12 +23,31 @@ import { WelcomeScene } from './scenes/WelcomeScene'
 
 function Experience() {
   const audio = useExperienceAudio()
-  const { scene, index, total, runId, goTo, goNext } = useSceneManager()
+  const { paused, setPaused } = usePlayback()
+  const { scene, index, total, runId, goTo, goNext, replay } = useSceneManager()
+
+  useEffect(() => {
+    preloadTeamPhotos(4)
+    audio.preload()
+  }, [audio])
+
+  useEffect(() => {
+    if (!audio.started) return
+    if (paused) audio.pause()
+    else void audio.resume()
+  }, [audio, paused])
 
   const openExperience = useCallback(() => {
+    setPaused(false)
     void audio.start()
     goTo('countdown')
-  }, [audio, goTo])
+  }, [audio, goTo, setPaused])
+
+  const replayExperience = useCallback(() => {
+    setPaused(false)
+    audio.reset()
+    replay()
+  }, [audio, replay, setPaused])
 
   return (
     <main className="relative h-[100dvh] w-full overflow-hidden bg-navy text-white">
@@ -43,6 +66,7 @@ function Experience() {
       />
       <SparkleField />
       <BackgroundMusicController />
+      <PauseControl visible={scene !== 'opening'} />
       <SceneProgress index={index} total={total} visible={scene !== 'opening'} />
 
       <SceneManager scene={scene}>
@@ -53,13 +77,16 @@ function Experience() {
           {scene === 'reveal' ? <LeaderRevealScene onComplete={goNext} /> : null}
           {scene === 'message' ? <MessageScene onComplete={goNext} /> : null}
           {scene === 'finale' ? <FinaleScene onComplete={goNext} /> : null}
-          {scene === 'closing' ? <ClosingScene /> : null}
+          {scene === 'closing' ? <ClosingScene onReplay={replayExperience} /> : null}
         </div>
       </SceneManager>
       <CinematicOverlay
         sceneKey={scene}
         intense={scene === 'countdown' || scene === 'finale' || scene === 'reveal'}
       />
+      {paused && scene !== 'opening' ? (
+        <div className="pause-veil pointer-events-none absolute inset-0 z-[25]" />
+      ) : null}
     </main>
   )
 }
@@ -67,7 +94,9 @@ function Experience() {
 export default function App() {
   return (
     <ExperienceAudioProvider>
-      <Experience />
+      <PlaybackProvider>
+        <Experience />
+      </PlaybackProvider>
     </ExperienceAudioProvider>
   )
 }

@@ -57,13 +57,14 @@ export class FireworksShow {
     this.maxSparks = width < 640 ? 460 : 920
   }
 
-  update(delta: number) {
+  update(delta: number, energy = 0.35) {
     const dt = delta / 16.67
-    this.launchTimer -= delta
+    const beat = 0.72 + Math.min(0.7, energy) * 0.9
+    this.launchTimer -= delta * beat
 
     if (this.launchTimer <= 0 && this.rockets.length < 8) {
       this.launch()
-      if (this.intensity > 1 && Math.random() > 0.35) this.launch()
+      if (this.intensity > 1 && Math.random() > 0.35 - energy * 0.2) this.launch()
       this.launchTimer =
         (this.width < 640 ? 340 : 210) / this.intensity + Math.random() * 140
     }

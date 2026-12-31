@@ -1,10 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ConfettiCanvas } from '../components/ConfettiCanvas'
 import { FireworksCanvas } from '../components/FireworksCanvas'
 import { COPY, TIMING } from '../config/experience'
 import { useAutoAdvance } from '../hooks/useAutoAdvance'
 import { useExperienceAudio } from '../hooks/useExperienceAudio'
+import { usePausableTimeout } from '../hooks/usePausableTimeout'
+import { usePlayback } from '../hooks/usePlayback'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
 type CountdownSceneProps = {
@@ -13,31 +15,38 @@ type CountdownSceneProps = {
 
 export function CountdownScene({ onComplete }: CountdownSceneProps) {
   const audio = useExperienceAudio()
+  const { paused } = usePlayback()
   const reducedMotion = usePrefersReducedMotion()
   const [count, setCount] = useState(3)
   const [celebrating, setCelebrating] = useState(false)
+  const announcedCount = useRef<number | null>(null)
+  const announcedCelebration = useRef(false)
 
   useEffect(() => {
-    if (celebrating) return
-
+    if (celebrating || paused) return
+    if (announcedCount.current === count) return
+    announcedCount.current = count
     audio.playCountdown()
-    const step = reducedMotion ? 800 : TIMING.countdownStepMs
-    const timer = window.setTimeout(() => {
-      if (count > 1) {
-        setCount((value) => value - 1)
-      } else {
-        setCelebrating(true)
-      }
-    }, step)
-
-    return () => window.clearTimeout(timer)
-  }, [audio, celebrating, count, reducedMotion])
+  }, [audio, celebrating, count, paused])
 
   useEffect(() => {
-    if (!celebrating) return
+    if (!celebrating || paused || announcedCelebration.current) return
+    announcedCelebration.current = true
     audio.playChime()
     audio.playFirework()
-  }, [audio, celebrating])
+  }, [audio, celebrating, paused])
+
+  const advanceCount = useCallback(() => {
+    if (count > 1) setCount((value) => value - 1)
+    else setCelebrating(true)
+  }, [count])
+
+  usePausableTimeout(
+    !celebrating,
+    reducedMotion ? 800 : TIMING.countdownStepMs,
+    advanceCount,
+    count,
+  )
 
   useAutoAdvance(
     celebrating,
@@ -51,7 +60,7 @@ export function CountdownScene({ onComplete }: CountdownSceneProps) {
       {celebrating && !reducedMotion ? <FireworksCanvas intensity={1.35} /> : null}
       {celebrating && !reducedMotion ? <ConfettiCanvas /> : null}
 
-      <div className="scene-chrome relative z-10 flex w-full flex-col items-center px-5 text-center">
+      <div className="scene-chrome relative z-10 flex w-full flex-col items-center px-4 text-center sm:px-5">
         <AnimatePresence mode="wait">
           {!celebrating ? (
             <motion.div
@@ -69,7 +78,7 @@ export function CountdownScene({ onComplete }: CountdownSceneProps) {
               <span className="countdown-ring-outer" />
               <span className="countdown-ring" />
               <motion.span
-                className="silver-shimmer font-display text-[clamp(6rem,28vw,12rem)] leading-none silver-glow"
+                className="silver-shimmer font-display text-[clamp(5.2rem,26vw,12rem)] leading-none silver-glow"
                 animate={reducedMotion ? undefined : { scale: [1, 1.04, 1] }}
                 transition={{ duration: 0.9, ease: 'easeInOut' }}
               >
@@ -85,7 +94,7 @@ export function CountdownScene({ onComplete }: CountdownSceneProps) {
             >
               <div className="ornament-line mb-5" />
               <motion.h1
-                className="silver-shimmer max-w-full font-display text-[clamp(1.7rem,8vw,5.2rem)] tracking-[0.06em] silver-glow"
+                className="silver-shimmer max-w-full font-display text-[clamp(1.45rem,7.4vw,5.2rem)] tracking-[0.04em] silver-glow sm:tracking-[0.06em]"
                 initial={{ opacity: 0, y: 16, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.7 }}
@@ -93,7 +102,7 @@ export function CountdownScene({ onComplete }: CountdownSceneProps) {
                 {COPY.happyNewYear}
               </motion.h1>
               <motion.p
-                className="mt-4 font-serif text-[clamp(2.4rem,10vw,5.2rem)] text-white silver-glow"
+                className="mt-4 font-serif text-[clamp(2.1rem,9vw,5.2rem)] text-white silver-glow"
                 initial={{ opacity: 0, scale: 0.7 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.5, duration: 0.7, type: 'spring', stiffness: 120 }}

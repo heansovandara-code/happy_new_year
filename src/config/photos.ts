@@ -32,6 +32,13 @@ const PLACEHOLDER_CAPTIONS = [
   'Memories we carry into 2027',
 ]
 
+const PHOTO_CAPTIONS: Record<string, string> = {
+  'team-01.png': 'A smile that lights up the team',
+  'team-02.jpg': 'Celebrating this moment together',
+  'team-03.jpg': 'A quiet pause, still side by side',
+  'team-04.jpg': 'Joy in the everyday moments',
+}
+
 function captionForIndex(index: number): string {
   return PLACEHOLDER_CAPTIONS[index % PLACEHOLDER_CAPTIONS.length]
 }
@@ -45,7 +52,7 @@ function photosFromAssets(): TeamPhoto[] {
         id: fileName,
         src,
         alt: `Team memory ${index + 1}`,
-        caption: captionForIndex(index),
+        caption: PHOTO_CAPTIONS[fileName] ?? captionForIndex(index),
       }
     })
 }
@@ -62,6 +69,16 @@ function placeholderPhotos(): TeamPhoto[] {
 /**
  * Real team photos only. Never substitute stock photos of other people.
  */
+export function preloadTeamPhotos(limit = 2) {
+  getTeamPhotos()
+    .slice(0, limit)
+    .forEach((photo) => {
+      if (!photo.src) return
+      const image = new Image()
+      image.src = photo.src
+    })
+}
+
 export function getTeamPhotos(): TeamPhoto[] {
   const configured = TEAM_PHOTOS.filter((photo) => photo.src)
   if (configured.length > 0) return configured

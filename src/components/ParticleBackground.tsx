@@ -1,5 +1,6 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useCanvasSurface } from '../hooks/useCanvasSurface'
+import { usePlayback } from '../hooks/usePlayback'
 import {
   createDriftParticles,
   particleCountForViewport,
@@ -18,6 +19,12 @@ export function ParticleBackground({
 }: ParticleBackgroundProps) {
   const particlesRef = useRef<DriftParticle[]>([])
   const sizeRef = useRef({ width: 0, height: 0 })
+  const { paused } = usePlayback()
+  const pausedRef = useRef(paused)
+
+  useEffect(() => {
+    pausedRef.current = paused
+  }, [paused])
 
   const canvasRef = useCanvasSurface(({ context, width, height }, delta, time) => {
     if (width !== sizeRef.current.width || height !== sizeRef.current.height) {
@@ -30,7 +37,7 @@ export function ParticleBackground({
     }
 
     context.clearRect(0, 0, width, height)
-    const dt = delta / 16.67
+    const dt = pausedRef.current ? 0 : delta / 16.67
 
     for (const particle of particlesRef.current) {
       particle.y -= particle.speed * dt

@@ -388,6 +388,22 @@ input:focus-visible {
     0 0 48px rgba(96, 148, 214, 0.18);
 }
 
+.gallery-frame {
+  width: min(100%, calc((100dvh - 22.4rem) * 0.75));
+  max-height: min(48dvh, calc(100dvh - 22.4rem));
+}
+
+.photo-shimmer {
+  background:
+    linear-gradient(110deg, #12243c 0%, #1b3354 42%, #243f64 50%, #1b3354 58%, #12243c 100%);
+  background-size: 220% 100%;
+  animation: photo-shimmer 1.35s ease-in-out infinite;
+}
+
+.pause-veil {
+  background: rgba(3, 8, 16, 0.28);
+}
+
 .photo-frame::before,
 .photo-frame::after {
   content: "";
@@ -414,6 +430,8 @@ input:focus-visible {
 
 .letter-card {
   position: relative;
+  max-height: calc(100dvh - 9.4rem);
+  overflow-y: auto;
   background:
     linear-gradient(180deg, rgba(13, 27, 48, 0.94), rgba(7, 17, 31, 0.97));
   border: 1px solid rgba(220, 229, 240, 0.22);
@@ -432,9 +450,9 @@ input:focus-visible {
 }
 
 .scene-chrome {
-  padding-top: max(4.75rem, calc(env(safe-area-inset-top) + 3.4rem));
+  padding-top: max(4.9rem, calc(env(safe-area-inset-top) + 3.6rem));
   padding-right: max(1rem, env(safe-area-inset-right));
-  padding-bottom: max(5.75rem, calc(env(safe-area-inset-bottom) + 4.8rem));
+  padding-bottom: max(6.1rem, calc(env(safe-area-inset-bottom) + 5.1rem));
   padding-left: max(1rem, env(safe-area-inset-left));
 }
 
@@ -601,24 +619,102 @@ input:focus-visible {
   }
 }
 
+@keyframes photo-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: -100% 50%;
+  }
+}
+
+@media (max-height: 500px) {
+  .safe-pad {
+    padding-top: max(0.6rem, env(safe-area-inset-top));
+    padding-bottom: max(0.6rem, env(safe-area-inset-bottom));
+  }
+}
+
 @media (max-height: 520px) {
   .music-dock {
-    top: max(0.55rem, env(safe-area-inset-top));
-    bottom: auto;
+    top: auto;
+    bottom: max(0.45rem, env(safe-area-inset-bottom));
   }
 
   .scene-chrome {
-    padding-top: max(3.6rem, calc(env(safe-area-inset-top) + 2.8rem));
-    padding-bottom: max(2.6rem, calc(env(safe-area-inset-bottom) + 2rem));
+    padding-top: max(3.5rem, calc(env(safe-area-inset-top) + 2.7rem));
+    padding-bottom: max(4.7rem, calc(env(safe-area-inset-bottom) + 4.1rem));
   }
 
-  .photo-frame {
-    max-height: 42dvh;
-    aspect-ratio: 3 / 4;
+  .gallery-frame {
+    width: min(100%, calc(36dvh * 0.75));
+    max-height: 36dvh;
+  }
+
+  .memories-layout {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1rem;
+  }
+
+  .memories-copy {
+    margin-bottom: 0;
+    max-width: 16.5rem;
+    text-align: left;
+  }
+
+  .memories-copy .ornament-line {
+    margin-left: 0;
+  }
+
+  .memories-photo {
+    width: auto;
+    max-width: none;
+  }
+
+  .gallery-frame {
+    width: min(28vw, calc(62dvh * 0.75));
+    max-height: 62dvh;
+    height: min(62dvh, 16.5rem);
+  }
+
+  .letter-card {
+    max-height: calc(100dvh - 8.6rem);
+  }
+
+  .closing-scene .ornament-line,
+  .closing-scene .halo-ring {
+    display: none;
+  }
+
+  .closing-scene h2 {
+    font-size: clamp(1.05rem, 4.4vw, 1.7rem);
+  }
+
+  .closing-scene p {
+    margin-top: 0.7rem;
+  }
+
+  .closing-scene .mt-8 {
+    margin-top: 0.9rem;
   }
 
   .finale-shell {
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 380px) {
+  .silver-button {
+    letter-spacing: 0.1em;
+    font-size: 0.7rem;
+    padding: 0.85rem 1.15rem;
+  }
+
+  .gallery-frame {
+    width: min(100%, calc((100dvh - 18.4rem) * 0.75));
+    max-height: calc(100dvh - 18.4rem);
   }
 }
 
@@ -630,6 +726,7 @@ input:focus-visible {
   .silver-button-pulse,
   .silver-button::after,
   .photo-sheen,
+  .photo-shimmer,
   .scene-sweep,
   .scene-flash,
   .countdown-ring,
