@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>OG</title>
+    <style>
+      html, body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #07111F;
+        color: white;
+        font-family: Georgia, "Times New Roman", serif;
+      }
+      .card {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        background:
+          radial-gradient(circle at 50% 46%, rgba(126, 176, 235, 0.22), transparent 42%),
+          radial-gradient(circle at 50% 50%, #0D1B30 0%, #07111F 70%);
+      }
+      .ring {
+        position: absolute;
+        left: 50%;
+        top: 48%;
+        width: 340px;
+        height: 340px;
+        transform: translate(-50%, -50%);
+        border: 1px solid rgba(220, 229, 240, 0.28);
+        border-radius: 50%;
+      }
+      .spark {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #DCE5F0;
+        box-shadow: 0 0 10px #8C9BAD;
+      }
+      h1, p, h2 { margin: 0; text-align: center; }
+      h1 {
+        position: absolute;
+        top: 214px;
+        width: 100%;
+        font-size: 64px;
+        letter-spacing: 10px;
+        color: #DCE5F0;
+        text-shadow: 0 0 24px rgba(126, 176, 235, 0.45);
+      }
+      h2 {
+        position: absolute;
+        top: 300px;
+        width: 100%;
+        font-size: 86px;
+        font-weight: 500;
+        color: #ffffff;
+      }
+      p {
+        position: absolute;
+        top: 418px;
+        width: 100%;
+        font-size: 24px;
+        letter-spacing: 1px;
+        color: #8C9BAD;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="ring"></div>
+      <div class="spark" style="left:180px;top:120px"></div>
+      <div class="spark" style="left:980px;top:150px"></div>
+      <div class="spark" style="left:140px;top:480px"></div>
+      <div class="spark" style="left:1040px;top:500px"></div>
+      <div class="spark" style="left:260px;top:210px;opacity:.6"></div>
+      <div class="spark" style="left:1080px;top:260px;opacity:.55"></div>
+      <h1>HAPPY NEW YEAR</h1>
+      <h2>2027</h2>
+      <p>A special celebration from our team</p>
+    </div>
+  </body>
+</html>
