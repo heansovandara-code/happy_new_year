@@ -44,15 +44,21 @@ export function FireworksCanvas({
     }
 
     const energy = pausedRef.current ? 0 : audio.getEnergy()
-    if (!pausedRef.current) {
-      show.update(delta, energy)
-      if (energy > 0.38 && time - lastEnergyBurst.current > 720) {
-        lastEnergyBurst.current = time
-        show.burst(energy > 0.52 ? 2 : 1)
-      }
+    if (pausedRef.current) {
+      return
     }
 
-    context.clearRect(0, 0, width, height)
+    show.update(delta, energy)
+    if (energy > 0.38 && time - lastEnergyBurst.current > 720) {
+      lastEnergyBurst.current = time
+      show.burst(energy > 0.52 ? 2 : 1)
+    }
+
+    context.save()
+    context.globalCompositeOperation = 'destination-out'
+    context.fillStyle = 'rgba(0, 0, 0, 0.13)'
+    context.fillRect(0, 0, width, height)
+    context.restore()
     show.draw(context)
 
     if (!pausedRef.current && time - lastBurstSound.current > 900) {
